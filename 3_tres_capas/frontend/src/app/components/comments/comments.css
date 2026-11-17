@@ -1,0 +1,54 @@
+:host {
+    display: block;
+}
+
+:host > div:not(.form) {
+    padding: 5px 12px !important;
+    font-size: 13px;
+}
+
+:host > div:not(.form) strong {
+    white-space: nowrap;
+}
+
+:host > div:not(.form) button {
+    color: #777;
+}
+
+.form {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    border-top: 1px solid #eee;
+    gap: 10px;
+}
+
+.form input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+}
+
+.form button {
+    color: #0095f6;
+    cursor: pointer;
+}
+:host > div:not(.form) {
+    display: flex;
+    align-items: center;
+}
+
+:host > div:not(.form) [mat-card-avatar] {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+:host > div:not(.form) strong,
+:host > div:not(.form) span {
+    line-height: 20px;
+}

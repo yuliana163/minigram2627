@@ -1,0 +1,40 @@
+@for (comment of comments(); track comment.id) {
+    <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; width: 100%; box-sizing: border-box;">
+
+        <div mat-card-avatar
+            style="background-image: url('http://localhost:3000/uploads/{{comment.avatar_filename}}');
+                   background-size: cover;
+                   width: 32px;
+                   height: 32px;
+                   min-width: 32px;
+                   border-radius: 50%;">
+        </div>
+
+        <div style="display: flex; align-items: baseline; gap: 5px; min-width: 0; flex: 1;">
+            <strong>{{ comment.username }}:</strong>
+            <span style="overflow-wrap: anywhere; min-width: 0;">
+                {{ comment.comment }}
+            </span>
+        </div>
+
+        <div style="margin-left: auto;">
+            @if (restApiService.getUsername() == comment.username) {
+                <button mat-icon-button (click)="deleteComment(comment.id)">
+                    <mat-icon>delete</mat-icon>
+                </button>
+            }
+        </div>
+
+    </div>
+}
+
+<div class="form">
+    <input matInput
+           placeholder="Añade un comentario..."
+           [value]="newComment()"
+           (input)="updateComment($event)">
+
+    <button matIconButton (click)="onCreateComment()">
+        <mat-icon>send</mat-icon>
+    </button>
+</div>

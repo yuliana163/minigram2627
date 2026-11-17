@@ -1,0 +1,66 @@
+.example-card {
+    width: 360px;
+    margin: 20px auto;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 15px #00000012;
+}
+
+.example-card mat-card-header {
+    padding: 14px;
+    align-items: center;
+}
+
+.example-card mat-card-title {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.example-header-image {
+    background-size: cover;
+    background-position: center;
+}
+
+.example-card img[mat-card-image] {
+    width: 100%;
+    height: 330px;
+    object-fit: cover;
+}
+
+.example-card mat-card-content {
+    padding: 12px 16px 0;
+}
+
+.example-card mat-card-actions {
+    padding: 0 8px;
+}
+
+.example-card mat-card-actions button {
+    min-width: 45px;
+}
+
+.example-card mat-card-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+}
+
+.example-card mat-card-title {
+    margin: 0;
+    line-height: 36px;
+}
+
+.example-header-image {
+    width: 36px;
+    height: 36px;
+    margin: 0 10px 0 0;
+}
+
+.example-card mat-card-header .mat-mdc-card-header-text {
+    margin: 0;
+}
+/* Likes */
+.example-card mat-card-actions .like-btn.liked { color: #ff2d75; }
+.example-card mat-card-actions .like-btn { min-width: 45px; }
+.like-count { font-size: 13px; font-weight: 600; }

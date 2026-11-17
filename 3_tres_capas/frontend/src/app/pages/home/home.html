@@ -1,0 +1,13 @@
+<div>
+  <h1>Posts</h1>
+  @if (restApiService.isLoggedIn()) {
+    <p>Welcome, {{ restApiService.getUsername() }}!</p>
+    @for (post of posts(); track post.id) {
+      <app-post [post]="post" />
+    } @empty {
+      <p>No hay elementos disponibles.</p>
+    }
+  } @else {
+    <p>Inicia sesión para ver los posts.</p>
+  }
+</div>

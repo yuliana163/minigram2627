@@ -1,0 +1,21 @@
+<div class="example-container">
+  <h2>Login</h2>
+  <mat-form-field>
+    <mat-label>Usuario</mat-label>
+    <input matInput placeholder="Username" (input)="updateUsername($event)" />
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Contraseña</mat-label>
+    <input matInput [type]="hide() ? 'password' : 'text'" (input)="updatePassword($event)" />
+    <button matIconButton matSuffix type="button" (click)="clickEvent($event)" [attr.aria-label]="'Mostrar contraseña'">
+      <mat-icon>{{ hide() ? 'visibility_off' : 'visibility' }}</mat-icon>
+    </button>
+  </mat-form-field>
+
+  @if (errorMsg()) {
+    <p class="error">{{ errorMsg() }}</p>
+  }
+
+  <button matButton="filled" (click)="onLogin()">Login</button>
+</div>
