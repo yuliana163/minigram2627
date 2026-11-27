@@ -4,4 +4,3 @@
 **/.env
 **/*.db-shm
 **/*.db-wal
-**/*.zip
