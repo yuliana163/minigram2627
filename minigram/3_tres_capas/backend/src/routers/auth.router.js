@@ -1,24 +1,15 @@
 import { Router } from 'express';
-import { login, logout, register} from '../services/auth.service.js';
+import { login, logout } from '../services/auth.service.js';
 
 const authRouter = Router();
 
-//login
+// Login
 authRouter.get('/login', (req, res) => {
   res.render('auth/login', {error: null});
 });
-
 authRouter.post('/login', login);
 
-//logout
+// Logout
 authRouter.get('/logout', logout);
-
-//Register
-
-authRouter.get('/register', (req, res) => {
-  res.render('auth/register', {error: null});
-});
-
-authRouter.post('/register', register);
 
 export default authRouter;

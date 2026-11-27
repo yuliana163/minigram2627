@@ -1,3 +1,61 @@
+main {
+  min-height: 100vh;
+}
+
 .example-spacer {
   flex: 1 1 auto;
+}
+
+mat-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255,255,255,.96) !important;
+  border-bottom: 1px solid #eee7fa;
+  box-shadow: 0 3px 18px #6d4bc310;
+  backdrop-filter: blur(12px);
+  padding: 0 max(18px, calc((100vw - 1080px)/2)) !important;
+}
+
+mat-toolbar > span:first-child {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.8px;
+  background: linear-gradient(120deg, #6d4bc3, #a78bfa);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+mat-toolbar a,
+mat-toolbar button {
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  color: #514469 !important;
+  transition: .2s ease;
+}
+
+mat-toolbar a:hover,
+mat-toolbar button:hover {
+  background: #ede9fe !important;
+  color: #6d4bc3 !important;
+}
+
+mat-toolbar a[routerLink="/"] {
+  background: #f0ebff;
+  color: #6d4bc3 !important;
+}
+
+.content {
+  padding: 8px 14px 45px;
+}
+
+@media (max-width: 480px) {
+  mat-toolbar {
+    padding: 0 12px !important;
+  }
+
+  .content {
+    padding: 6px 8px 30px;
+  }
 }

@@ -1,8 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RestApiService } from '../../services/rest-api.service';
 import { Post } from '../../components/post/post';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { of } from 'rxjs';
 
 @Component({
   imports: [Post],
@@ -12,7 +10,18 @@ import { of } from 'rxjs';
 })
 export class Home {
   restApiService = inject(RestApiService);
-  posts = toSignal(this.restApiService.isLoggedIn()
-    ? this.restApiService.listPosts()
-    : of([]), { initialValue: [] });
+  posts = signal<any[]>([]);
+
+  constructor() {
+    if (this.restApiService.isLoggedIn()) {
+      this.restApiService.listPosts().subscribe({
+        next: (data) => this.posts.set(data),
+        error: (error) => console.error(error)
+      });
+    }
+  }
+
+  removePost(id: number) {
+    this.posts.update(posts => posts.filter(post => post.id !== id));
+  }
 }

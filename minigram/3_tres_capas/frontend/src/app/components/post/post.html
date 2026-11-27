@@ -2,6 +2,11 @@
   <mat-card-header>
     <div mat-card-avatar class="example-header-image" style="background-image: url('http://localhost:3000/uploads/{{post()?.avatar_filename}}');"></div>
     <mat-card-title>{{ post()?.username }}</mat-card-title>
+    @if (restApiService.getUsername() == post()?.username) {
+      <button mat-icon-button class="delete-btn" [disabled]="deletingPost()" (click)="deletePost()" aria-label="Eliminar publicación">
+        <mat-icon>delete</mat-icon>
+      </button>
+    }
   </mat-card-header>
   <img mat-card-image src="http://localhost:3000/uploads/{{post()?.image_filename}}">
   <mat-card-content>

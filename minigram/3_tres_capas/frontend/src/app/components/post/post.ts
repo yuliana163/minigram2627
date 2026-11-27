@@ -1,4 +1,4 @@
-import { Component, input, inject, signal, effect } from '@angular/core';
+import { Component, input, output, inject, signal, effect } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -23,12 +23,14 @@ type DataPost = {
   templateUrl: './post.html',
 })
 export class Post {
-  post = input<DataPost | undefined>()
+    post = input<DataPost | undefined>()
+    postDeleted = output<number>();
+    deletingPost = signal(false);
 
-  restApiService = inject(RestApiService);
-likes = signal<number>(0);
-liked = signal(false);
-loadingLike = signal(false);
+    restApiService = inject(RestApiService);
+    likes = signal<number>(0);
+    liked = signal(false);
+    loadingLike = signal(false);
 
 constructor() {
     effect(() => {
@@ -70,4 +72,22 @@ constructor() {
             }
         });
     }
+
+    deletePost() {
+        const id = this.post()?.id;
+        if (!id || this.deletingPost()) return;
+        if (!confirm('¿Seguro que quieres eliminar esta publicación?')) return;
+        this.deletingPost.set(true);
+        this.restApiService.deletePost(id).subscribe({
+            next: () => {
+                this.postDeleted.emit(id);
+                this.deletingPost.set(false);
+            },
+            error: (error) => {
+                console.error(error);
+                this.deletingPost.set(false);
+            }
+        });
+    }
+
 }

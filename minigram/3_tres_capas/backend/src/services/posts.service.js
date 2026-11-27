@@ -8,7 +8,7 @@ const createPost = async (req, res) => {
 
     // Guardar la informacion en la base de datos
     const { caption } = req.body;
-    const username = req.cookies.username;
+    const username = req.username;
 
     const resultado = await db.query(
         'SELECT * FROM users WHERE username = $1',
@@ -32,47 +32,43 @@ const createPost = async (req, res) => {
 }
 
 const deletePost = async (req, res) => {
-    // Asegurarnos de que el post pertenece al usuario que lo esta eliminando
-    // si pertenece, eliminarlo de la base de datos
     const { id } = req.params;
-
-    // para leer el usuario de la cookie de sesion, necesitamos el middleware
-    const username = req.cookies.username;
-
-    // tendremos que borrar
-    const resultadoPost = await db.query(
-        'SELECT * FROM posts WHERE id = $1',
-        [id]
-    );
-
+    const username = req.username;
+    const resultadoPost = await db.query('SELECT * FROM posts WHERE id = $1', [id]);
     const post = resultadoPost.rows[0];
 
-    if(!post){
+    if (!post) {
         return res.status(404).send('Post no encontrado');
     }
 
-    const resultadoUser = await db.query(
-        'SELECT * FROM users WHERE username = $1',
-        [username]
-    );
-
+    const resultadoUser = await db.query('SELECT * FROM users WHERE username = $1', [username]);
     const user = resultadoUser.rows[0];
 
     if (!user) {
         return res.status(401).send('Usuario no encontrado');
     }
 
-    if (post.user_id !== user.id){
-        return res.status(403).send('No tienes permiso para eliminar este post')
+    if (post.user_id !== user.id) {
+        return res.status(403).send('No tienes permiso para eliminar este post');
     }
 
-    await db.query(
-        'DELETE FROM posts WHERE id = $1',
-        [id]
-    );
-
-    res.redirect('/posts/feed')
+    const client = await db.connect();
+    try {
+        await client.query('BEGIN');
+        await client.query('DELETE FROM likes WHERE post_id = $1', [id]);
+        await client.query('DELETE FROM posts WHERE id = $1', [id]);
+        await client.query('COMMIT');
+        res.send('Post eliminado correctamente');
+    } catch (error) {
+        await client.query('ROLLBACK');
+        console.error(error);
+        res.status(500).send('Error al eliminar el post');
+    } finally {
+        client.release();
+    }
 }
+
+
 
 const getFeed = async (req, res) => {
     const posts =await db.query(`

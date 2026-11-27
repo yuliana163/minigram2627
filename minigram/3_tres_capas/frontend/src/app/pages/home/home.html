@@ -3,7 +3,7 @@
   @if (restApiService.isLoggedIn()) {
     <p>Welcome, {{ restApiService.getUsername() }}!</p>
     @for (post of posts(); track post.id) {
-      <app-post [post]="post" />
+      <app-post [post]="post" (postDeleted)="removePost($event)" />
     } @empty {
       <p>No hay elementos disponibles.</p>
     }

@@ -1,0 +1,19 @@
+<div class="box">
+  <form class="form" (submit)="$event.preventDefault(); onSubmit()">
+    <h2>Crear publicación</h2>
+    <mat-form-field class="full-width" appearance="outline">
+      <mat-label>Descripción</mat-label>
+      <textarea matInput rows="4" placeholder="Escribe algo sobre tu foto..." [value]="caption()" (input)="updateCaption($event)"></textarea>
+    </mat-form-field>
+    <label for="post-image">Seleccionar imagen</label>
+    <input id="post-image" type="file" accept="image/*" (change)="updateImage($event)">
+    @if (preview()) {
+      <img class="preview" [src]="preview()" alt="Vista previa de la publicación">
+    }
+    @if (error()) { <p class="error">{{ error() }}</p> }
+    <button mat-flat-button type="submit" [disabled]="!image() || uploading()">
+      <mat-icon>add_photo_alternate</mat-icon>
+      {{ uploading() ? 'Publicando...' : 'Publicar' }}
+    </button>
+  </form>
+</div>

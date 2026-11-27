@@ -1,5 +1,0 @@
-:host { display: block; max-width: 350px; margin: 80px auto; padding: 26px; background: white; border-radius: 12px; box-shadow: 0 3px 12px #ddd; }
-h2 { text-align: center; margin-top: 0; }
-mat-form-field { display: block; width: 100%; margin-bottom: 10px; }
-button[matButton] { display: block; margin: 12px auto 0; }
-.error { color: #b00020; }

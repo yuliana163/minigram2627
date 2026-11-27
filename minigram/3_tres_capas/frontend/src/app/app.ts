@@ -3,9 +3,10 @@ import { Router, RouterOutlet, RouterLinkWithHref } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { RestApiService } from './services/rest-api.service';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-  imports: [RouterOutlet, MatToolbarModule, MatButtonModule, RouterLinkWithHref],
+  imports: [RouterOutlet, MatToolbarModule, MatButtonModule, RouterLinkWithHref, MatIcon],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

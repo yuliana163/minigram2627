@@ -107,4 +107,25 @@ export class RestApiService {
             }
         );
     }
+
+    createPost(caption: string, image: File): Observable<any> {
+        const formData = new FormData();
+        formData.append('caption', caption);
+        formData.append('image', image);
+        return this.http.post(this.apiURL + '/posts/create-post', formData, {
+            headers: { Authorization: `Bearer ${localStorage.getItem(this.jwtTokenKey)}` },
+            responseType: 'text'
+        });
+    }
+
+    // borrar post
+    deletePost(postId: number): Observable<any> {
+        return this.http.delete(this.apiURL + `/posts/delete-post/${postId}`, {
+            headers: { Authorization: `Bearer ${localStorage.getItem(this.jwtTokenKey)}` },
+            responseType: 'text'
+        });
+    }
+
+
+
 }

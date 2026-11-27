@@ -1,54 +1,89 @@
 :host {
-    display: block;
+  display: block;
+  padding-bottom: 5px;
 }
 
 :host > div:not(.form) {
-    padding: 5px 12px !important;
-    font-size: 13px;
-}
-
-:host > div:not(.form) strong {
-    white-space: nowrap;
-}
-
-:host > div:not(.form) button {
-    color: #777;
-}
-
-.form {
-    display: flex;
-    align-items: center;
-    padding: 12px 15px;
-    border-top: 1px solid #eee;
-    gap: 10px;
-}
-
-.form input {
-    flex: 1;
-    min-width: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 13px;
-}
-
-.form button {
-    color: #0095f6;
-    cursor: pointer;
-}
-:host > div:not(.form) {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 15px !important;
+  font-size: 13px;
+  color: #393348;
 }
 
 :host > div:not(.form) [mat-card-avatar] {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    margin: 0;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  flex-shrink: 0;
+  margin: 0;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #d8c9fa;
 }
 
-:host > div:not(.form) strong,
+:host > div:not(.form) strong {
+  font-weight: 750;
+  color: #47327d;
+  white-space: nowrap;
+}
+
 :host > div:not(.form) span {
-    line-height: 20px;
+  line-height: 1.45;
+}
+
+:host > div:not(.form) button {
+  color: #a0a0b5;
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+}
+
+:host > div:not(.form) button:hover {
+  color: #e34e65;
+  background: #fff0f3;
+}
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  padding: 12px 14px 9px;
+  border-top: 1px solid #eee7fa;
+}
+
+.form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  outline: none;
+  background: #f8f7fc;
+  border-radius: 12px;
+  padding: 12px 13px;
+  font-size: 13px;
+  color: #302a42;
+  transition: .2s ease;
+}
+
+.form input:focus {
+  background: #fff;
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px #ede9fe;
+}
+
+.form input::placeholder {
+  color: #a39ab5;
+}
+
+.form button {
+  color: #6d4bc3;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: .2s ease;
+}
+
+.form button:hover {
+  background: #ede9fe;
+  transform: translateY(-2px);
 }

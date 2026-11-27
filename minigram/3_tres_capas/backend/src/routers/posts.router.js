@@ -1,4 +1,3 @@
-// Logica para implementar la creacion de posts
 import { Router } from 'express';
 import { isAuth } from '../middlewares/auth.js';
 import { upload } from '../middlewares/upload.js';
@@ -14,6 +13,6 @@ postsRouter.post('/create-post', isAuth, upload.single('image'), createPost);
 
 postsRouter.get('/feed', isAuth, getFeed);
 
-postsRouter.get('/delete-post/:id', isAuth, deletePost)
+postsRouter.delete('/delete-post/:id', isAuth, deletePost);
 
-export default postsRouter
+export default postsRouter;
