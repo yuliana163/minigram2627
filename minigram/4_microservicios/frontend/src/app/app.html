@@ -1,0 +1,20 @@
+<main>
+  <mat-toolbar>
+    <span>My App</span>
+    <span class="example-spacer"></span>
+    <a mat-button routerLink="/">Home</a>
+    @if (restApiService.isLoggedIn()) {
+      <a mat-button routerLink="/createpost">
+        <mat-icon>add_circle</mat-icon>
+        Crear Post
+      </a>
+      <button mat-button (click)="onLogout()">Log out</button>
+    } @else {
+      <a mat-button routerLink="/login">Login</a>
+    }
+  </mat-toolbar>
+
+  <div class="content">
+    <router-outlet />
+  </div>
+</main>
