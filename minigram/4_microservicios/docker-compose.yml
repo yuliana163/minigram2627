@@ -2,30 +2,35 @@ services:
   traefik:
     image: traefik:v3.8
     command:
-      - "--api.insecure=true"
-      - "--providers.docker=true"
-      - "--entrypoints.web.address=:80"
+      - --api.insecure=true
+      - --providers.docker=true
+      - --entrypoints.web.address=:80
+      - --log.level=DEBUG
+      - --providers.docker.network=dmz
+      - --providers.docker.exposedbydefault=false
+    networks:
+      - dmz
     ports:
-      - "80:80"
-      - "8080:8080"
+      - 80:80
+      - 8080:8080
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: frontend
-    ports:
-      - "4200:4200"
-
-  backend:
+    networks:
+      - dmz
+    labels:
+      - traefik.http.routers.frontend.rule=Host(`frontend.localhost`)
+      - traefik.enable=true
+      - traefik.http.services.frontend.loadbalancer.server.port=4200
+  auth_microservicio:
     build:
-      context: ./backend
+      context: ./0_auth
       dockerfile: Dockerfile
-    container_name: backend
-    ports:
-      - "3000:3000"
+    container_name: auth_microservicio
     environment:
       - DB_HOST=bbdd
       - DB_PORT=5432
@@ -33,17 +38,23 @@ services:
       - DB_USER=usuario
       - DB_PASSWORD=lailita2022
     networks:
-      - dos_capas_network
+      - dmz
+      - internal
     depends_on:
-      - bbdd
-
-  microservicio_likes:
+      bbdd:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.auth_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/auth`)
+      - traefik.http.middlewares.auth_microservicio-auth.forwardauth.address=http://auth_microservicio:3000/api/auth/validate
+      - traefik.http.middlewares.auth_microservicio-auth.forwardauth.authResponseHeaders=x-user-name
+      - traefik.http.middlewares.auth_microservicio-auth.forwardauth.trustForwardHeader=true
+      - traefik.http.services.auth_microservicio.loadbalancer.server.port=3000
+  likes_microservicio:
     build:
       context: ./1_likes
       dockerfile: Dockerfile
-    container_name: microservicio_likes
-    ports:
-      - "3001:3000"
+    container_name: likes_microservicio
     environment:
       - DB_HOST=bbdd
       - DB_PORT=5432
@@ -51,26 +62,90 @@ services:
       - DB_USER=usuario
       - DB_PASSWORD=lailita2022
     networks:
-      - dos_capas_network
+      - dmz
+      - internal
     depends_on:
-      - bbdd
-
+      bbdd:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.likes_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/likes`)
+      - traefik.http.routers.likes_microservicio.middlewares=auth_microservicio-auth@docker
+      - traefik.http.services.likes_microservicio.loadbalancer.server.port=3000
+  comments_microservicio:
+    build:
+      context: ./2_comments
+      dockerfile: Dockerfile
+    container_name: comments_microservicio
+    environment:
+      - DB_HOST=bbdd
+      - DB_PORT=5432
+      - DB_NAME=monolito
+      - DB_USER=usuario
+      - DB_PASSWORD=lailita2022
+    networks:
+      - dmz
+      - internal
+    depends_on:
+      bbdd:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.comments_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/comments`)
+      - traefik.http.routers.comments_microservicio.middlewares=auth_microservicio-auth@docker
+      - traefik.http.services.comments_microservicio.loadbalancer.server.port=3000
+  posts_microservicio:
+    build:
+      context: ./3_posts
+      dockerfile: Dockerfile
+    container_name: posts_microservicio
+    environment:
+      - DB_HOST=bbdd
+      - DB_PORT=5432
+      - DB_NAME=monolito
+      - DB_USER=usuario
+      - DB_PASSWORD=lailita2022
+    networks:
+      - dmz
+      - internal
+    depends_on:
+      bbdd:
+        condition: service_healthy
+      auth_microservicio:
+        condition: service_started
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.posts_microservicio.rule=Host(`frontend.localhost`) && PathPrefix(`/api/posts`)
+      - traefik.http.routers.posts_microservicio.middlewares=auth_microservicio-auth@docker
+      - traefik.http.routers.uploads.rule=Host(`frontend.localhost`) && PathPrefix(`/api/uploads`)
+      - traefik.http.services.posts_microservicio.loadbalancer.server.port=3000
+    volumes:
+      - ./3_posts/uploads:/app/uploads
   bbdd:
     image: postgres:18.6-alpine3.24
-    container_name: bbdd
+    container_name: bbddx
     environment:
       - POSTGRES_DB=monolito
       - POSTGRES_USER=usuario
       - POSTGRES_PASSWORD=lailita2022
-    ports:
-      - "5432:5432"
     volumes:
       - ./bbdd/schema.sql:/docker-entrypoint-initdb.d/schema.sql
       - ./bbdd/seed.sql:/docker-entrypoint-initdb.d/seed.sql
-
+      - yuliana_pgdata:/var/lib/postgresql
     networks:
-      - dos_capas_network
-
+      - internal
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U usuario -d monolito
+      interval: 5s
+      timeout: 3s
+      retries: 15
 networks:
-  dos_capas_network:
+  dmz:
+    name: dmz
     driver: bridge
+  internal:
+    driver: bridge
+volumes:
+  yuliana_pgdata: {}

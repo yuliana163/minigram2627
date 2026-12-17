@@ -1,22 +1,31 @@
 <mat-card class="example-card" appearance="outlined">
   <mat-card-header>
-    <div mat-card-avatar class="example-header-image" style="background-image: url('http://localhost:3000/uploads/{{post()?.avatar_filename}}');"></div>
+    <div mat-card-avatar class="example-header-image"
+      [style.background-image]="post()?.avatar_filename ? 'url(/api/uploads/' + post()?.avatar_filename + ')' : null"></div>
     <mat-card-title>{{ post()?.username }}</mat-card-title>
-    @if (restApiService.getUsername() == post()?.username) {
-      <button mat-icon-button class="delete-btn" [disabled]="deletingPost()" (click)="deletePost()" aria-label="Eliminar publicación">
-        <mat-icon>delete</mat-icon>
-      </button>
+
+
+    @if (post()?.username === api.getUsername()) {
+    <button mat-icon-button class="delete-btn" (click)="deletePost()" title="Eliminar publicación">
+      <mat-icon>delete_outline</mat-icon>
+    </button>
     }
+
   </mat-card-header>
-  <img mat-card-image src="http://localhost:3000/uploads/{{post()?.image_filename}}">
+
+  <img mat-card-image src="/api/uploads/{{post()?.image_filename}}" alt="Publicación">
+
   <mat-card-content>
     <p>{{ post()?.caption }}</p>
   </mat-card-content>
+
   <mat-card-actions>
-    <button matButton class="like-btn" [class.liked]="liked()" [disabled]="loadingLike()" (click)="toggleLike()" aria-label="Me gusta">
-      <mat-icon>{{ liked() ? 'favorite' : 'favorite_border' }}</mat-icon>
-    </button>
-    <span class="like-count">{{ likes() }} Me gusta</span>
+    @if (post(); as publicacion) {
+    <app-likes [postId]="publicacion.id.toString()" />
+    }
   </mat-card-actions>
-  <app-comments style="padding: 5px;" [postId]="post()?.id?.toString()" />
+
+  @if (post(); as publicacion) {
+  <app-comments [postId]="publicacion.id.toString()" />
+  }
 </mat-card>

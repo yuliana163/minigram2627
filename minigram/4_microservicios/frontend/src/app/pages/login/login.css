@@ -43,3 +43,5 @@ button[matButton]:hover {
   color: #e34e65;
   font-size: 13px;
 }
+button[matButton] { background: #6d4bc3 !important; color: white !important; }
+button[matButton]:hover { background: #5836ad !important; }

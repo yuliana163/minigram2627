@@ -1,9 +1,9 @@
-@for (comment of comments(); track comment.id) {
+@for (comment of (comments | async) ?? []; track comment.id) {
     <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; width: 100%; box-sizing: border-box;">
 
         <div mat-card-avatar
-            style="background-image: url('http://localhost:3000/uploads/{{comment.avatar_filename}}');
-                   background-size: cover;
+            [style.background-image]="comment.avatar_filename ? 'url(/api/uploads/' + comment.avatar_filename + ')' : null"
+            style="background-size: cover;
                    width: 32px;
                    height: 32px;
                    min-width: 32px;
@@ -31,7 +31,7 @@
 <div class="form">
     <input matInput
            placeholder="Añade un comentario..."
-           [value]="newComment()"
+           [value]="Newcomment()"
            (input)="updateComment($event)">
 
     <button matIconButton (click)="onCreateComment()">

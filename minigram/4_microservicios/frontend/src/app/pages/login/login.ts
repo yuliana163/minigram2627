@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -33,15 +34,26 @@ export class Login {
   }
 
   async onLogin(): Promise<void> {
+    if (!this.username().trim() || !this.password()) {
+      this.errorMsg.set('Introduce el usuario y la contraseña');
+      return;
+    }
     try {
       const result = await firstValueFrom(
         this.api.login(this.username(), this.password())
       );
-      console.log('Login successful:', result);
+      if (!result?.token) {
+        this.errorMsg.set('El servidor no ha devuelto una sesión válida');
+        return;
+      }
       this.errorMsg.set('');
       this.router.navigate(['/']);
     } catch (error) {
-      this.errorMsg.set('Usuario o contraseña incorrectos');
+      if (error instanceof HttpErrorResponse && error.status === 401) {
+        this.errorMsg.set('Usuario o contraseña incorrectos');
+      } else {
+        this.errorMsg.set('No se puede conectar con el servidor. Comprueba Docker.');
+      }
       console.error('Login failed:', error);
     }
   }

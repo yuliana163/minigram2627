@@ -1,64 +1,68 @@
-import { Component, inject, Input, signal } from '@angular/core';
+
+import { Component, inject, input, signal } from '@angular/core';
 import { RestApiService } from '../../services/rest-api.service';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
+import { AsyncPipe } from '@angular/common';
+import { BehaviorSubject } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
+import { MatInputModule } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
+  imports: [AsyncPipe, MatIcon, MatButtonModule, MatInputModule],
   selector: 'app-comments',
   styleUrl: './comments.css',
   templateUrl: './comments.html',
-  imports: [MatCardModule, MatButtonModule, MatIconModule],
+
 })
 export class Comments {
+  postId = input<string>();
+  protected Newcomment = signal('');
+
+
   readonly restApiService = inject(RestApiService);
 
-  comments = signal<any[]>([]);
-  newComment = signal<string>('');
-  currentPostId = signal<string>('');
+  comments = new BehaviorSubject<any[]>([]);
 
-  @Input() set postId(value: string | undefined) {
-    if (!value) return;
+ngOnInit() {
+    this.restApiService.listComments(this.postId() || '').subscribe(data => {
+        console.log('Comentarios recibidos:', data);
+        this.comments.next(data);
+    });
+}
 
-    this.currentPostId.set(value);
 
-    this.restApiService.listComments(value).subscribe({
-      next: (data) => this.comments.set(data),
-      error: (error) => console.error('Error cargando comentarios:', error)
+
+  deleteComment(commentId: number) {
+    this.restApiService.deleteComment(commentId).subscribe(() => {
+      this.comments.next(
+        this.comments.value.filter(comment => comment.id !== commentId)
+      );
     });
   }
 
-  deleteComment(commentId: number): void {
-    this.restApiService.deleteComment(commentId).subscribe({
-      next: () => {
-        this.comments.update(comments =>
-          comments.filter(comment => comment.id !== commentId)
-        );
-      },
-      error: (error) => console.error(error)
-    });
-  }
+
 
   updateComment(event: Event) {
-    const input = event.target as HTMLInputElement;
-    this.newComment.set(input.value);
+    const inputElement = event.target as HTMLInputElement;
+    this.Newcomment.set(inputElement.value)
   }
 
   onCreateComment() {
-    console.log('crear comentario: ', this.newComment());
+    const texto = this.Newcomment().trim();
+
+    if (!texto) return;
 
     this.restApiService.createComment(
-      this.currentPostId(),
-      this.newComment()
-    ).subscribe({
-      next: () => {
-        this.restApiService.listComments(this.currentPostId()).subscribe({
-          next: (data) => this.comments.set(data)
-        });
+      this.postId() || '',
+      texto
+    ).subscribe(() => {
 
-        this.newComment.set('');
-      },
-      error: (error) => console.error(error)
+      this.restApiService.listComments(this.postId() || '').subscribe(data => {
+        this.comments.next([...data]);
+        console.log('Comentarios actualizados:', data);
+      });
+
+      this.Newcomment.set('');
     });
   }
 }

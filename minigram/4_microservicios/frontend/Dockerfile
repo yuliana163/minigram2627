@@ -9,7 +9,7 @@ RUN npm ci && \
 
 COPY . .
 
-RUN npm run build --prod
+RUN npm run build && cp dist/frontend/browser/index.html dist/frontend/browser/404.html
 
 EXPOSE 4200
 

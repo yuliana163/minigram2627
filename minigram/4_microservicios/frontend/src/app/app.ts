@@ -1,23 +1,20 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router, RouterOutlet, RouterLinkWithHref } from '@angular/router';
-import { MatToolbarModule } from '@angular/material/toolbar';
+import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterOutlet, RouterLink } from '@angular/router';
 import { RestApiService } from './services/rest-api.service';
-import { MatIcon } from '@angular/material/icon';
 
 @Component({
-  imports: [RouterOutlet, MatToolbarModule, MatButtonModule, RouterLinkWithHref, MatIcon],
+  imports: [RouterOutlet, RouterLink, MatButtonModule, MatToolbarModule, MatIconModule],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('frontend');
   restApiService = inject(RestApiService);
-  private router = inject(Router);
 
   onLogout(): void {
     this.restApiService.logout();
-    this.router.navigate(['/login']);
   }
 }
